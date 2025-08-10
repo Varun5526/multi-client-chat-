@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<!-- saved from url=(0083)file:///C:/Users/Varun/OneDrive/Desktop/java/chat-room/chat-dashboard-5clients.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5-Client Chat Room Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .server-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .clients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .client-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background: #495057;
+            color: white;
+            padding: 10px;
+            margin: -15px -15px 15px -15px;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online { background: #28a745; }
+        .status-offline { background: #dc3545; }
+
+        .console {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Courier New', monospace;
+            padding: 10px;
+            border-radius: 5px;
+            height: 200px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            font-size: 12px;
+            line-height: 1.3;
+            flex-grow: 1;
+        }
+
+        .console-line {
+            margin-bottom: 3px;
+            word-wrap: break-word;
+        }
+
+        .console-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: background-color 0.3s;
+            flex: 1;
+        }
+
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn:hover { opacity: 0.9; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        .user-avatar {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #007bff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .server-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+
+        @media (max-width: 768px) {
+            .clients-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>5-Client Chat Room Dashboard</h1>
+            <p>Real-time TCP-based chat application with 5 concurrent clients</p>
+        </div>
+
+        <div class="content">
+            <!-- Server Panel -->
+            <div class="server-panel">
+                <div class="panel-header">
+                    <span>
+                        <span class="status-indicator status-offline" id="serverStatus"></span>
+                        Chat Server
+                    </span>
+                    <span id="serverInfo">Port: 12345</span>
+                </div>
+
+                <div class="server-stats">
+                    <div class="stat-item">
+                        <strong>Connected Clients:</strong> <span id="clientCount">0</span>/5
+                    </div>
+                    <div class="stat-item">
+                        <strong>Messages Sent:</strong> <span id="messageCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong>Server Status:</strong> <span id="serverStatusText">Offline</span>
+                    </div>
+                </div>
+
+                <div class="console" id="serverConsole">
+                    <div class="console-line">[Server] Chat server ready to start on port 12345...</div>
+                <div class="console-line">[Dashboard] 5-Client chat room dashboard loaded</div></div>
+
+                <div class="controls">
+                    <button class="btn btn-success" onclick="startServer()">Start Server</button>
+                    <button class="btn btn-danger" onclick="stopServer()">Stop Server</button>
+                    <button class="btn btn-primary" onclick="connectAllClients()">Connect All 5 Clients</button>
+                    <button class="btn btn-warning" onclick="disconnectAllClients()">Disconnect All</button>
+                </div>
+            </div>
+
+            <!-- 5 Client Panels -->
+            <div class="clients-grid">
+                <!-- Client 1 -->
+                <div class="client-panel">
+                    <div class="panel-header">
+                        <span>
+                            <span class="status-indicator status-offline" id="client1Status"></span>
+                            Client 1
+                        </span>
+                        <span id="client1Username">Alice</span>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">A</div>
+                        <span>Alice</span>
+                    </div>
+                    <div class="console" id="client1Console">
+                        <div class="console-line">[Client 1] Ready to connect...</div>
+                    <div class="console-line">[Client 1] Ready to connect to server...</div></div>
+                    <input type="text" class="console-input" id="client1Input" placeholder="Type message..." onkeypress="handleClientInput(event, 1)">
+                    <div class="controls">
+                        <button class="btn btn-success" onclick="connectClient(1)">Connect</button>
+                        <button class="btn btn-danger" onclick="disconnectClient(1)">Disconnect</button>
+                        <button class="btn btn-primary" onclick="sendMessage(1)">Send</button>
+                    </div>
+                </div>
+
+                <!-- Client 2 -->
+                <div class="client-panel">
+                    <div class="panel-header">
+                        <span>
+                            <span class="status-indicator status-offline" id="client2Status"></span>
+                            Client 2
+                        </span>
+                        <span id="client2Username">Bob</span>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">B</div>
+                        <span>Bob</span>
+                    </div>
+                    <div class="console" id="client2Console">
+                        <div class="console-line">[Client 2] Ready to connect...</div>
+                    <div class="console-line">[Client 2] Ready to connect to server...</div></div>
+                    <input type="text" class="console-input" id="client2Input" placeholder="Type message..." onkeypress="handleClientInput(event, 2)">
+                    <div class="controls">
+                        <button class="btn btn-success" onclick="connectClient(2)">Connect</button>
+                        <button class="btn btn-danger" onclick="disconnectClient(2)">Disconnect</button>
+                        <button class="btn btn-primary" onclick="sendMessage(2)">Send</button>
+                    </div>
+                </div>
+
+                <!-- Client 3 -->
+                <div class="client-panel">
+                    <div class="panel-header">
+                        <span>
+                            <span class="status-indicator status-offline" id="client3Status"></span>
+                            Client 3
+                        </span>
+                        <span id="client3Username">Charlie</span>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">C</div>
+                        <span>Charlie</span>
+                    </div>
+                    <div class="console" id="client3Console">
+                        <div class="console-line">[Client 3] Ready to connect...</div>
+                    <div class="console-line">[Client 3] Ready to connect to server...</div></div>
+                    <input type="text" class="console-input" id="client3Input" placeholder="Type message..." onkeypress="handleClientInput(event, 3)">
+                    <div class="controls">
+                        <button class="btn btn-success" onclick="connectClient(3)">Connect</button>
+                        <button class="btn btn-danger" onclick="disconnectClient(3)">Disconnect</button>
+                        <button class="btn btn-primary" onclick="sendMessage(3)">Send</button>
+                    </div>
+                </div>
+
+                <!-- Client 4 -->
+                <div class="client-panel">
+                    <div class="panel-header">
+                        <span>
+                            <span class="status-indicator status-offline" id="client4Status"></span>
+                            Client 4
+                        </span>
+                        <span id="client4Username">Diana</span>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">D</div>
+                        <span>Diana</span>
+                    </div>
+                    <div class="console" id="client4Console">
+                        <div class="console-line">[Client 4] Ready to connect...</div>
+                    <div class="console-line">[Client 4] Ready to connect to server...</div></div>
+                    <input type="text" class="console-input" id="client4Input" placeholder="Type message..." onkeypress="handleClientInput(event, 4)">
+                    <div class="controls">
+                        <button class="btn btn-success" onclick="connectClient(4)">Connect</button>
+                        <button class="btn btn-danger" onclick="disconnectClient(4)">Disconnect</button>
+                        <button class="btn btn-primary" onclick="sendMessage(4)">Send</button>
+                    </div>
+                </div>
+
+                <!-- Client 5 -->
+                <div class="client-panel">
+                    <div class="panel-header">
+                        <span>
+                            <span class="status-indicator status-offline" id="client5Status"></span>
+                            Client 5
+                        </span>
+                        <span id="client5Username">Eve</span>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar">E</div>
+                        <span>Eve</span>
+                    </div>
+                    <div class="console" id="client5Console">
+                        <div class="console-line">[Client 5] Ready to connect...</div>
+                    <div class="console-line">[Client 5] Ready to connect to server...</div></div>
+                    <input type="text" class="console-input" id="client5Input" placeholder="Type message..." onkeypress="handleClientInput(event, 5)">
+                    <div class="controls">
+                        <button class="btn btn-success" onclick="connectClient(5)">Connect</button>
+                        <button class="btn btn-danger" onclick="disconnectClient(5)">Disconnect</button>
+                        <button class="btn btn-primary" onclick="sendMessage(5)">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let serverRunning = false;
+        let connectedClients = new Set();
+        let messageCounter = 0;
+        const usernames = ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve'];
+        const clientMessages = [
+            'Hello everyone! 👋',
+            'How is everyone doing today?',
+            'This chat system is really cool!',
+            'TCP connections are so reliable!',
+            'Anyone here from Java background?',
+            'I love real-time messaging!',
+            'The dashboard looks great!',
+            'Multi-client chat is awesome!'
+        ];
+
+        function addConsoleLine(consoleId, message) {
+            const console = document.getElementById(consoleId);
+            const line = document.createElement('div');
+            line.className = 'console-line';
+            line.textContent = message;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function updateServerStats() {
+            document.getElementById('clientCount').textContent = connectedClients.size;
+            document.getElementById('messageCount').textContent = messageCounter;
+        }
+
+        function startServer() {
+            if (!serverRunning) {
+                serverRunning = true;
+                document.getElementById('serverStatus').className = 'status-indicator status-online';
+                document.getElementById('serverStatusText').textContent = 'Online';
+                addConsoleLine('serverConsole', '[Server] Chat server started on port 12345');
+                addConsoleLine('serverConsole', '[Server] Waiting for client connections...');
+            }
+        }
+
+        function stopServer() {
+            if (serverRunning) {
+                serverRunning = false;
+                document.getElementById('serverStatus').className = 'status-indicator status-offline';
+                document.getElementById('serverStatusText').textContent = 'Offline';
+                addConsoleLine('serverConsole', '[Server] Server stopped');
+                
+                // Disconnect all clients
+                for (let i = 1; i <= 5; i++) {
+                    if (connectedClients.has(i)) {
+                        disconnectClient(i);
+                    }
+                }
+                
+                updateServerStats();
+            }
+        }
+
+        function connectClient(clientId) {
+            if (serverRunning && !connectedClients.has(clientId)) {
+                connectedClients.add(clientId);
+                const username = usernames[clientId - 1];
+                
+                document.getElementById(`client${clientId}Status`).className = 'status-indicator status-online';
+                addConsoleLine(`client${clientId}Console`, `[Client ${clientId}] Connected as ${username}`);
+                addConsoleLine('serverConsole', `[Server] Client ${clientId} (${username}) connected`);
+                addConsoleLine(`client${clientId}Console`, `[Server] Welcome to the chat, ${username}!`);
+                
+                updateServerStats();
+                
+                // Simulate welcome message
+                setTimeout(() => {
+                    if (connectedClients.has(clientId)) {
+                        const welcomeMsg = clientMessages[Math.floor(Math.random() * clientMessages.length)];
+                        addConsoleLine(`client${clientId}Console`, `[${username}]: ${welcomeMsg}`);
+                        addConsoleLine('serverConsole', `[${username}]: ${welcomeMsg}`);
+                        messageCounter++;
+                        updateServerStats();
+                    }
+                }, 1000);
+            } else if (!serverRunning) {
+                addConsoleLine(`client${clientId}Console`, `[Client ${clientId}] Error: Server not running`);
+            }
+        }
+
+        function disconnectClient(clientId) {
+            if (connectedClients.has(clientId)) {
+                connectedClients.delete(clientId);
+                const username = usernames[clientId - 1];
+                
+                document.getElementById(`client${clientId}Status`).className = 'status-indicator status-offline';
+                addConsoleLine(`client${clientId}Console`, `[Client ${clientId}] Disconnected`);
+                addConsoleLine('serverConsole', `[Server] Client ${clientId} (${username}) disconnected`);
+                
+                updateServerStats();
+            }
+        }
+
+        function connectAllClients() {
+            if (serverRunning) {
+                for (let i = 1; i <= 5; i++) {
+                    if (!connectedClients.has(i)) {
+                        setTimeout(() => connectClient(i), i * 500);
+                    }
+                }
+            }
+        }
+
+        function disconnectAllClients() {
+            for (let i = 1; i <= 5; i++) {
+                if (connectedClients.has(i)) {
+                    disconnectClient(i);
+                }
+            }
+        }
+
+        function sendMessage(clientId) {
+            const input = document.getElementById(`client${clientId}Input`);
+            const message = input.value.trim();
+            
+            if (message && connectedClients.has(clientId)) {
+                const username = usernames[clientId - 1];
+                addConsoleLine(`client${clientId}Console`, `[${username}]: ${message}`);
+                addConsoleLine('serverConsole', `[${username}]: ${message}`);
+                
+                // Broadcast to other connected clients
+                for (let i = 1; i <= 5; i++) {
+                    if (i !== clientId && connectedClients.has(i)) {
+                        addConsoleLine(`client${i}Console`, `[${username}]: ${message}`);
+                    }
+                }
+                
+                messageCounter++;
+                updateServerStats();
+                input.value = '';
+            }
+        }
+
+        function handleClientInput(event, clientId) {
+            if (event.key === 'Enter') {
+                sendMessage(clientId);
+            }
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            addConsoleLine('serverConsole', '[Dashboard] 5-Client chat room dashboard loaded');
+            for (let i = 1; i <= 5; i++) {
+                addConsoleLine(`client${i}Console`, `[Client ${i}] Ready to connect to server...`);
+            }
+        });
+    </script>
+
+
+       <ask_followup_question>
+<question>I have created a detailed plan to modify the dashboard to display 5 clients with individual controls and status indicators. Would you like me to proceed with implementing these changes now?</question>
+</ask_followup_question>
+</body></html>

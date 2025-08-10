@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Client Chat Room Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            min-height: 600px;
+        }
+
+        .server-panel, .client-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .panel-header {
+            background: #495057;
+            color: white;
+            padding: 15px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online { background: #28a745; }
+        .status-offline { background: #dc3545; }
+
+        .console {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            border-radius: 5px;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .console-line {
+            margin-bottom: 5px;
+            word-wrap: break-word;
+        }
+
+        .console-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .user-list {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        .user-item {
+            padding: 5px 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #007bff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .demo-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 5px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .demo-section h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .demo-section p {
+            color: #424242;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>Multi-Client Chat Room Dashboard</h1>
+            <p>Real-time TCP-based chat application demonstration</p>
+        </div>
+
+        <div class="content">
+            <!-- Server Panel -->
+            <div class="server-panel">
+                <div class="panel-header">
+                    <span class="status-indicator status-online" id="serverStatus"></span>
+                    Chat Server
+                </div>
+                
+                <div class="user-list">
+                    <h4>Connected Users: <span id="userCount">0</span></h4>
+                    <div id="userList">
+                        <div class="user-item">
+                            <div class="user-avatar">S</div>
+                            <span>Server (Admin)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="console" id="serverConsole">
+                    <div class="console-line">[Server] Chat server starting on port 12345...</div>
+                    <div class="console-line">[Server] Server started successfully. Waiting for clients...</div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-success" onclick="startServer()">Start Server</button>
+                    <button class="btn btn-danger" onclick="stopServer()">Stop Server</button>
+                    <button class="btn btn-primary" onclick="simulateClient()">Simulate Client</button>
+                </div>
+            </div>
+
+            <!-- Client Panel -->
+            <div class="client-panel">
+                <div class="panel-header">
+                    <span class="status-indicator status-offline" id="clientStatus"></span>
+                    Chat Client
+                </div>
+
+                <div class="console" id="clientConsole">
+                    <div class="console-line">[Client] Ready to connect to server...</div>
+                </div>
+
+                <input type="text" class="console-input" id="clientInput" 
+                       placeholder="Type message here..." onkeypress="handleClientInput(event)">
+
+                <div class="controls">
+                    <button class="btn btn-success" onclick="connectClient()">Connect Client</button>
+                    <button class="btn btn-danger" onclick="disconnectClient()">Disconnect</button>
+                    <button class="btn btn-primary" onclick="sendMessage()">Send Message</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>🚀 How to Use This Dashboard</h3>
+            <p>
+                This dashboard simulates the multi-client chat room functionality. Click "Start Server" to begin, 
+                then "Connect Client" to simulate a client connection. Use the input fields to send messages and 
+                see real-time updates. The actual Java implementation (ChatServer.java and ChatClient.java) 
+                provides the same functionality via command-line interface.
+            </p>
+            <p>
+                <strong>Commands:</strong> /quit - exit, /users - show user count, /pm username message - private message
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let serverRunning = false;
+        let clientConnected = false;
+        let messageCounter = 0;
+        const usernames = ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve'];
+        let currentUsername = 'Alice';
+
+        function addConsoleLine(consoleId, message) {
+            const console = document.getElementById(consoleId);
+            const line = document.createElement('div');
+            line.className = 'console-line';
+            line.textContent = message;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function startServer() {
+            if (!serverRunning) {
+                serverRunning = true;
+                document.getElementById('serverStatus').className = 'status-indicator status-online';
+                addConsoleLine('serverConsole', '[Server] Server started on port 12345');
+                addConsoleLine('serverConsole', '[Server] Waiting for client connections...');
+            }
+        }
+
+        function stopServer() {
+            if (serverRunning) {
+                serverRunning = false;
+                document.getElementById('serverStatus').className = 'status-indicator status-offline';
+                addConsoleLine('serverConsole', '[Server] Server stopped');
+                document.getElementById('userCount').textContent = '0';
+                document.getElementById('userList').innerHTML = '<div class="user-item"><div class="user-avatar">S</div><span>Server (Admin)</span></div>';
+            }
+        }
+
+        function connectClient() {
+            if (serverRunning && !clientConnected) {
+                clientConnected = true;
+                currentUsername = usernames[Math.floor(Math.random() * usernames.length)];
+                
+                document.getElementById('clientStatus').className = 'status-indicator status-online';
+                addConsoleLine('clientConsole', `[Client] Connected to server as ${currentUsername}`);
+                addConsoleLine('serverConsole', `[Server] New client connected: ${currentUsername}`);
+                
+                // Update user list
+                document.getElementById('userCount').textContent = '1';
+                document.getElementById('userList').innerHTML = `
+                    <div class="user-item">
+                        <div class="user-avatar">S</div>
+                        <span>Server (Admin)</span>
+                    </div>
+                    <div class="user-item">
+                        <div class="user-avatar">${currentUsername[0]}</div>
+                        <span>${currentUsername}</span>
+                    </div>
+                `;
+                
+                addConsoleLine('clientConsole', `[Server] Welcome to the chat, ${currentUsername}!`);
+                addConsoleLine('serverConsole', `[Broadcast] ${currentUsername} has joined the chat`);
+            } else if (!serverRunning) {
+                addConsoleLine('clientConsole', '[Client] Error: Server not running');
+            }
+        }
+
+        function disconnectClient() {
+            if (clientConnected) {
+                clientConnected = false;
+                document.getElementById('clientStatus').className = 'status-indicator status-offline';
+                addConsoleLine('clientConsole', '[Client] Disconnected from server');
+                addConsoleLine('serverConsole', `[Server] Client ${currentUsername} disconnected`);
+                
+                document.getElementById('userCount').textContent = '0';
+                document.getElementById('userList').innerHTML = '<div class="user-item"><div class="user-avatar">S</div><span>Server (Admin)</span></div>';
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('clientInput');
+            const message = input.value.trim();
+            
+            if (message && clientConnected) {
+                addConsoleLine('clientConsole', `[${currentUsername}]: ${message}`);
+                addConsoleLine('serverConsole', `[${currentUsername}]: ${message}`);
+                addConsoleLine('clientConsole', `[Broadcast] ${currentUsername}: ${message}`);
+                
+                input.value = '';
+            }
+        }
+
+        function handleClientInput(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function simulateClient() {
+            if (serverRunning) {
+                const randomUser = usernames[Math.floor(Math.random() * usernames.length)];
+                const messages = [
+                    'Hello everyone!',
+                    'How is everyone doing?',
+                    'This chat is awesome!',
+                    'Anyone here from Java background?',
+                    'TCP connections are so reliable!'
+                ];
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                
+                addConsoleLine('serverConsole', `[Server] Simulated client ${randomUser} connected`);
+                addConsoleLine('serverConsole', `[${randomUser}]: ${randomMessage}`);
+                addConsoleLine('serverConsole', `[Broadcast] ${randomUser}: ${randomMessage}`);
+            }
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            addConsoleLine('serverConsole', '[Dashboard] Chat room dashboard loaded');
+            addConsoleLine('clientConsole', '[Dashboard] Ready to simulate chat functionality');
+        });
+    </script>
+</body>
+</html>
